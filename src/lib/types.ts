@@ -1,0 +1,1 @@
+export type Discovery = { chain:string; name:string; symbol:string; address:string; pairAddress?:string; url?:string; priceUsd?:string; change24h?:number; volume24h?:number; liquidityUsd?:number; marketCap?:number; fdv?:number; buys24h?:number; sells24h?:number; ageHours?:number; image?:string; source:"live"|"sample"; note:string };
