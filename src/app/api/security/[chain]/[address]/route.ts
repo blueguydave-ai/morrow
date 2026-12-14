@@ -5,6 +5,13 @@ const CHAINS: Record<string,string> = {
   arbitrum:"42161", base:"8453", optimism:"10", avalanche:"43114",
   fantom:"250", cronos:"25"
 };
+type GoPlusHolder = {
+  address?: string | null;
+  tag?: string | null;
+  percent?: string | number | null;
+  is_contract?: number | string | null;
+};
+
 const FLAGS: Record<string,string> = {
   is_honeypot:"Honeypot detected",
   is_mintable:"Mint function present",
@@ -32,11 +39,11 @@ export async function GET(_request:Request,{params}:{params:Promise<{chain:strin
     const record=body?.result?.[address.toLowerCase()] ?? body?.result?.[address] ?? null;
     if(!record) return NextResponse.json({error:"No security record was returned for this contract."},{status:404});
     const flags=Object.entries(FLAGS).filter(([key])=>record[key]==="1").map(([,label])=>label);
-    const holders=Array.isArray(record.holders)?record.holders.slice(0,10).map((holder:any)=>({
+    const holders=Array.isArray(record.holders)?record.holders.slice(0,10).map((holder:GoPlusHolder)=>({
       address:String(holder.address||""),
       tag:String(holder.tag||""),
       percent:Number(holder.percent||0),
-      isContract:holder.is_contract===1
+      isContract:holder.is_contract===1 || holder.is_contract==="1"
     })):[];
     return NextResponse.json({
       provider:"GoPlus Security",
@@ -52,7 +59,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{chain:strin
       flags,
       rawFlags:Object.fromEntries(Object.keys(FLAGS).map(key=>[key,record[key]??null])),
       holders,
-      topHolderPercent:holders.length?Math.max(...holders.map((h:any)=>h.percent)):null,
+      topHolderPercent:holders.length?Math.max(...holders.map((h)=>h.percent)):null,
       sourceUrl:"https://docs.gopluslabs.io/reference/tokensecurityusingget_1"
     },{headers:{"Cache-Control":"s-maxage=300, stale-while-revalidate=600"}});
   } catch {
