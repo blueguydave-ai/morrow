@@ -41,7 +41,7 @@ export async function GET(){
       } satisfies Discovery;
     }catch{return null;}
   }));
-  const data=(enriched.filter((item):item is Discovery=>item!==null))
+  const data=enriched.filter((item)=>item!==null)
     .sort((a,b)=>(b.volume24h||0)+(b.liquidityUsd||0)*.15-((a.volume24h||0)+(a.liquidityUsd||0)*.15)).slice(0,18);
   return NextResponse.json({data,source:"DexScreener public API",updatedAt:new Date().toISOString(),mode:"live"},{headers:{"Cache-Control":"s-maxage=180, stale-while-revalidate=300"}});
  }catch{
