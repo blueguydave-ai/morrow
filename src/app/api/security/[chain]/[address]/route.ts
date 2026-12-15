@@ -11,6 +11,12 @@ type GoPlusHolder = {
   percent?: string | number | null;
   is_contract?: number | string | null;
 };
+type SecurityHolder = {
+  address: string;
+  tag: string;
+  percent: number;
+  isContract: boolean;
+};
 
 const FLAGS: Record<string,string> = {
   is_honeypot:"Honeypot detected",
@@ -39,7 +45,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{chain:strin
     const record=body?.result?.[address.toLowerCase()] ?? body?.result?.[address] ?? null;
     if(!record) return NextResponse.json({error:"No security record was returned for this contract."},{status:404});
     const flags=Object.entries(FLAGS).filter(([key])=>record[key]==="1").map(([,label])=>label);
-    const holders=Array.isArray(record.holders)?record.holders.slice(0,10).map((holder:GoPlusHolder)=>({
+    const holders:SecurityHolder[]=Array.isArray(record.holders)?(record.holders as GoPlusHolder[]).slice(0,10).map((holder)=>({
       address:String(holder.address||""),
       tag:String(holder.tag||""),
       percent:Number(holder.percent||0),
